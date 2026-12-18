@@ -47,4 +47,4 @@ Invoke-LabKubectl @cluster apply -k k8s
 foreach ($deployment in @('backend', 'frontend', 'prometheus', 'grafana', 'kube-state-metrics')) {
     Invoke-LabKubectl @namespace rollout status "deployment/$deployment" --timeout=300s
 }
-Invoke-LabKubectl @namespace get pods,svc,pvc -o wide
+Invoke-LabKubectl @namespace get 'pods,svc,pvc' -o wide
