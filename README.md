@@ -70,8 +70,11 @@ $order = Invoke-RestMethod http://127.0.0.1:8080/api/orders -Method Post -Conten
 $order | ConvertTo-Json -Depth 4
 kubectl @k rollout restart deployment/mysql
 kubectl @k rollout status deployment/mysql --timeout=180s
+$mysqlPod = (kubectl @k get pods -l app=mysql -o json | ConvertFrom-Json).items |
+  Where-Object { -not $_.metadata.deletionTimestamp -and ($_.status.conditions | Where-Object { $_.type -eq 'Ready' -and $_.status -eq 'True' }) } |
+  Select-Object -First 1 -ExpandProperty metadata | Select-Object -ExpandProperty name
 "SELECT order_id FROM demo_orders WHERE order_id = '$($order.orderId)';" |
-  kubectl @k exec -i deployment/mysql -- sh -ec 'MYSQL_PWD=$MYSQL_PASSWORD exec mysql -u$MYSQL_USER $MYSQL_DATABASE'
+  kubectl @k exec -i $mysqlPod -- sh -ec 'MYSQL_PWD=$MYSQL_PASSWORD exec mysql -h127.0.0.1 -u$MYSQL_USER $MYSQL_DATABASE'
 ```
 
 The application Pods should report `1/1` Ready. The backend and MySQL Services use ClusterIP, the frontend uses NodePort, and the MySQL claim should be `Bound`. In the browser, open the storefront and click **Place demo order** to confirm the Angular flow. The database query should return the same order ID after the MySQL Pod is replaced.

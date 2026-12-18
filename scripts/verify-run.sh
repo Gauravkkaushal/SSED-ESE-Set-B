@@ -48,11 +48,13 @@ export GRAFANA_PASSWORD
   printf '\nReplace MySQL Pod and look up the same order in the PVC-backed database\n'
   "${k[@]}" rollout restart deployment/mysql
   "${k[@]}" rollout status deployment/mysql --timeout=180s
-  new_mysql=$("${k[@]}" get pod -l app=mysql -o 'jsonpath={.items[0].metadata.uid}')
+  new_pod=$("${k[@]}" get pods -l app=mysql -o json |
+    jq -er '[.items[] | select(.metadata.deletionTimestamp == null and any(.status.conditions[]?; .type == "Ready" and .status == "True"))][0].metadata.name')
+  new_mysql=$("${k[@]}" get pod "$new_pod" -o 'jsonpath={.metadata.uid}')
   [[ "$new_mysql" != "$old_mysql" ]]
   printf 'Old MySQL Pod UID %s\nNew MySQL Pod UID %s\n' "$old_mysql" "$new_mysql"
   persisted=$(printf "SELECT order_id FROM demo_orders WHERE order_id = '%s';\n" "$order_id" |
-    "${k[@]}" exec -i deployment/mysql -- sh -ec 'MYSQL_PWD=$MYSQL_PASSWORD exec mysql -N -u$MYSQL_USER $MYSQL_DATABASE')
+    "${k[@]}" exec -i "$new_pod" -- sh -ec 'MYSQL_PWD=$MYSQL_PASSWORD exec mysql -N -h127.0.0.1 -u$MYSQL_USER $MYSQL_DATABASE')
   [[ "$persisted" == "$order_id" ]]
   printf 'Persisted order ID %s\n' "$persisted"
   printf '\nBackend readiness after MySQL replacement\n'
