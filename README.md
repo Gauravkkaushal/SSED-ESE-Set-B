@@ -8,8 +8,8 @@ The Dockerfiles use Node and Maven build stages and Nginx and JRE runtime stages
 
 | Image | Registry tags |
 | --- | --- |
-| `ghcr.io/gauravkkaushal/ssed-set-b-frontend:v1.0.0` | [Frontend package](https://github.com/Gauravkkaushal/SSED-ESE-Set-B/pkgs/container/ssed-set-b-frontend) |
-| `ghcr.io/gauravkkaushal/ssed-set-b-backend:v1.0.0` | [Backend package](https://github.com/Gauravkkaushal/SSED-ESE-Set-B/pkgs/container/ssed-set-b-backend) |
+| `ghcr.io/gauravkkaushal/ssed-set-b-frontend:v1.0.0` | [Public frontend package](https://github.com/users/Gauravkkaushal/packages/container/package/ssed-set-b-frontend) |
+| `ghcr.io/gauravkkaushal/ssed-set-b-backend:v1.0.0` | [Public backend package](https://github.com/users/Gauravkkaushal/packages/container/package/ssed-set-b-backend) |
 
 To rebuild and push to this namespace, authenticate with `docker login ghcr.io` and run the following commands from the repository root. To publish to a different namespace, change the tags in the commands and the two Deployment manifests.
 
@@ -28,14 +28,6 @@ Install Docker, `kubectl`, Kind, and PowerShell 7. Run these commands from the r
 New-Item -ItemType Directory -Path .tools -Force | Out-Null
 kind create cluster --name ssed-set-b --config k8s/kind.yaml --kubeconfig .tools/kubeconfig
 pwsh -File scripts/deploy.ps1
-```
-
-If your registry account requires package authentication, pull both tags from an authenticated Docker session and load them into the Kind cluster before running the deployment script.
-
-```powershell
-docker pull ghcr.io/gauravkkaushal/ssed-set-b-frontend:v1.0.0
-docker pull ghcr.io/gauravkkaushal/ssed-set-b-backend:v1.0.0
-kind load docker-image --name ssed-set-b ghcr.io/gauravkkaushal/ssed-set-b-frontend:v1.0.0 ghcr.io/gauravkkaushal/ssed-set-b-backend:v1.0.0
 ```
 
 The script creates random MySQL and Grafana passwords in Kubernetes Secrets and waits for the six Deployments. The MySQL [Secret template](k8s/02-secret.yaml) shows the required keys. MySQL initializes the database once on a 1 GiB PVC using the cluster's default StorageClass. The backend connects through `mysql.food-ordering.svc.cluster.local`. Its liveness probe checks `/health` and its readiness probe checks `/health?readiness=true`, including the database. The frontend uses NodePort `30080`, which Kind maps to loopback port `8080`.

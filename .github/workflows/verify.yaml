@@ -22,21 +22,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Resolve frontend dependencies
-        run: |
-          mkdir -p evidence
-          if [ ! -f frontend/package-lock.json ]; then
-            (cd frontend && npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
-          fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: frontend-lockfile
-          path: frontend/package-lock.json
       - name: Build and publish versioned images
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          mkdir -p evidence
           echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           package_owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
           for component in backend frontend; do
@@ -57,12 +48,6 @@ jobs:
       - name: Deploy application and monitoring
         run: |
           set -euo pipefail
-          k=(kubectl --kubeconfig .tools/kubeconfig)
-          "${k[@]}" apply -f k8s/00-namespace.yaml
-          "${k[@]}" -n food-ordering create secret generic ghcr-pull \
-            --type=kubernetes.io/dockerconfigjson --from-file=.dockerconfigjson="$HOME/.docker/config.json"
-          "${k[@]}" -n food-ordering patch serviceaccount default --type=merge \
-            -p '{"imagePullSecrets":[{"name":"ghcr-pull"}]}'
           if [ "$GITHUB_REPOSITORY_OWNER" != 'Gauravkkaushal' ]; then
             package_owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
             sed -i "s|ghcr.io/gauravkkaushal/|ghcr.io/$package_owner/|g" k8s/05-backend.yaml k8s/06-frontend.yaml
