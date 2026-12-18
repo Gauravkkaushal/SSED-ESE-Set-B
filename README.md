@@ -92,7 +92,7 @@ The [Grafana dashboard JSON](monitoring/grafana/food-ordering-dashboard.json) co
 
 ### Demonstrate the latency alert
 
-The [rule](monitoring/grafana/alert-rules.yaml) evaluates every 15 seconds. It fires after the p95 latency of `/api/menu` and `/api/orders` is above one second continuously for two minutes. The five-minute customer request rate must reach 0.1 requests per second, or about six requests per minute. Health checks and scrapes are excluded from the alert, and a no-data evaluation stays in the Normal state.
+The [rule](monitoring/grafana/alert-rules.yaml) evaluates every 20 seconds. It fires after the p95 latency of `/api/menu` and `/api/orders` is above one second continuously for two minutes. The five-minute customer request rate must reach 0.1 requests per second, or about six requests per minute. Health checks and scrapes are excluded from the alert, and a no-data evaluation stays in the Normal state.
 
 With the Grafana and Prometheus port-forwards open, run the following against the dedicated Kind lab. The drill installs a temporary MySQL trigger, submits intermittent orders that return HTTP 500, and sends delayed successful orders for four minutes. This produces observations from the application's Micrometer histogram. The script removes the trigger in its `finally` block.
 
