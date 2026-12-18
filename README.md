@@ -112,5 +112,6 @@ Open the rule details while the drill runs and observe `Normal` â†’ `Pending` â†
 The [evidence index](evidence/README.md) links to the recorded outputs, dashboard export, and screenshots. The instructor can reproduce the localhost URLs from the commands above. On the working local machine, Kind maps the storefront to [port 18080](http://127.0.0.1:18080) because port 8080 was already occupied.
 
 - [Completed project in the GitHub fork](https://github.com/Gauravkkaushal/SSED-ESE-Set-B/tree/set-b-implementation)
+- [Submission pull request #60](https://github.com/atindeRR/SSED-ESE-Set-B/pull/60)
 - [Kubernetes manifests](k8s/) and [monitoring configuration](monitoring/)
 - [Original exam instructions](EXAM.md)
