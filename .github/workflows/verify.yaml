@@ -5,6 +5,10 @@ on:
     paths-ignore: ['README.md', 'evidence/**']
   workflow_dispatch:
 
+concurrency:
+  group: set-b-verify-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   packages: write
