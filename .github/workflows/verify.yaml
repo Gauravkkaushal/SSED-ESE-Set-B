@@ -26,7 +26,7 @@ jobs:
         run: |
           mkdir -p evidence
           if [ ! -f frontend/package-lock.json ]; then
-            npm --prefix frontend install --package-lock-only --ignore-scripts --no-audit --no-fund
+            (cd frontend && npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
           fi
       - uses: actions/upload-artifact@v4
         with:
